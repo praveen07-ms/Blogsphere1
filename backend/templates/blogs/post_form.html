@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit article{% else %}Write a new article{% endif %} – BlogSphere{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h2 fw-bold mb-0">{% if is_edit %}Edit article{% else %}Write a new article{% endif %}</h1>
+    <a href="{% url 'blogs:my_posts' %}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Back</a>
+  </div>
+  <form method="post" enctype="multipart/form-data" data-loading novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {{ form.status }}
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="editor-card">
+          {% include "partials/_form_field.html" with field=form.title %}
+          {% include "partials/_form_field.html" with field=form.excerpt %}
+          {% include "partials/_form_field.html" with field=form.content %}
+          <div class="small text-muted"><span id="word-count">0 words</span></div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="editor-card mb-4">
+          <h6 class="mb-3">Publish</h6>
+          <div class="d-grid gap-2">
+            <button type="submit" name="status" value="published" class="btn btn-gradient"><i class="bi bi-send me-1"></i>{% if is_edit and post.is_published %}Update article{% else %}Publish now{% endif %}</button>
+            <button type="submit" name="status" value="draft" class="btn btn-outline-secondary"><i class="bi bi-save me-1"></i>{% if is_edit and post.is_published %}Move to drafts{% else %}Save as draft{% endif %}</button>
+          </div>
+          {% if is_edit %}<div class="small text-muted mt-3">Status: <strong>{{ post.get_status_display }}</strong> · Last updated {{ post.updated_at|timesince }} ago</div>{% endif %}
+        </div>
+        <div class="editor-card mb-4">
+          {% include "partials/_form_field.html" with field=form.category %}
+        </div>
+        <div class="editor-card">
+          <label class="form-label fw-semibold" for="{{ form.cover_image.id_for_label }}">Cover image</label>
+          <img id="cover-preview" class="img-fluid rounded-3 mb-3 {% if not post.cover_image %}d-none{% endif %}" alt="Cover preview" {% if post.cover_image %}src="{{ post.cover_image.url }}"{% endif %}>
+          {{ form.cover_image }}
+          {% for error in form.cover_image.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          <div class="form-text">JPG, PNG, GIF or WebP · max 5 MB</div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

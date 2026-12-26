@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load accounts_tags %}
+{% block content %}
+<section class="hero">
+  <div class="container text-center position-relative">
+    <span class="badge badge-glass mb-3"><i class="bi bi-stars me-1"></i>{{ total_posts }} article{{ total_posts|pluralize }} and counting</span>
+    <h1 class="display-4 fw-bold text-white">Stories, ideas and <span class="hero-accent">expertise</span><br class="d-none d-md-block"> from writers who care.</h1>
+    <p class="lead text-white-50 mx-auto mt-3" style="max-width:640px">Read what matters, write what you know and join the conversation on BlogSphere.</p>
+    <form class="hero-search mx-auto mt-4" action="{% url 'blogs:post_list' %}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" class="form-control form-control-lg" placeholder="Search articles by title or keyword…" aria-label="Search articles">
+      <button class="btn btn-gradient btn-lg" type="submit">Search</button>
+    </form>
+    <div class="mt-4 d-flex flex-wrap justify-content-center gap-2">
+      {% for c in nav_categories %}<a class="chip" href="{% url 'blogs:post_list' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  {% if not featured %}
+    {% include "partials/_empty.html" with icon="bi-journal-plus" title="No articles published yet" text="Be the first to share a story with the BlogSphere community." url="/write/" label="Write the first article" %}
+  {% else %}
+  <section class="section-block">
+    <div class="section-head"><h2><i class="bi bi-star-fill me-2 text-gradient"></i>Featured articles</h2></div>
+    <div class="row g-4">
+      {% for post in featured %}<div class="col-md-6 col-lg-4">{% include "partials/_post_card.html" %}</div>{% endfor %}
+    </div>
+  </section>
+
+  <div class="row g-5 section-block">
+    <div class="col-lg-8">
+      <div class="section-head"><h2><i class="bi bi-clock-history me-2 text-gradient"></i>Latest articles</h2></div>
+      <div class="row g-4">
+        {% for post in page_obj %}<div class="col-md-6">{% include "partials/_post_card.html" %}</div>{% endfor %}
+      </div>
+      {% include "partials/_pagination.html" %}
+    </div>
+    <aside class="col-lg-4">
+      <div class="side-card mb-4">
+        <h5 class="mb-3"><i class="bi bi-fire me-2 text-danger"></i>Popular now</h5>
+        <ol class="popular-list list-unstyled mb-0">
+          {% for post in popular %}
+          <li class="d-flex gap-3">
+            <span class="rank">{{ forloop.counter }}</span>
+            <div><a href="{{ post.get_absolute_url }}" class="fw-semibold text-reset text-decoration-none">{{ post.title }}</a>
+              <div class="small text-muted">{{ post.author|display_name }} · <i class="bi bi-eye"></i> {{ post.views }}</div></div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="side-card mb-4">
+        <h5 class="mb-3"><i class="bi bi-tags me-2 text-primary"></i>Browse by category</h5>
+        <div class="d-flex flex-wrap gap-2">
+          {% for c in nav_categories %}<a class="chip chip-light" href="{% url 'blogs:post_list' %}?category={{ c.slug }}">{{ c.name }} <span>{{ c.post_count }}</span></a>{% empty %}<span class="text-muted small">No categories yet.</span>{% endfor %}
+        </div>
+      </div>
+      <div class="side-card cta-card text-white">
+        <h5>Have something to say?</h5>
+        <p class="small mb-3 text-white-50">Create a free account and publish your first article in minutes.</p>
+        {% if user.is_authenticated %}<a class="btn btn-light fw-semibold" href="{% url 'blogs:post_create' %}">Write a story</a>
+        {% else %}<a class="btn btn-light fw-semibold" href="{% url 'accounts:register' %}">Get started</a>{% endif %}
+      </div>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

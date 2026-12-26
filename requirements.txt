@@ -4,3 +4,5 @@ PyMySQL>=1.1
 cryptography>=42.0      # required by PyMySQL for MySQL 8 (caching_sha2_password) logins
 Pillow>=10.0            # ImageField support
 python-dotenv>=1.0
+gunicorn
+whitenoise
